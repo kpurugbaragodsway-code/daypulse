@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DayPulse — Daily Todo Alarm</title>
+  <meta name="description" content="A non-stop intelligent daily todo alarm with escalating reminders, task status tracking, vibration, and daily motivation." />
+  <meta name="theme-color" content="#0F766E" id="metaThemeColor" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DayPulse" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path>
+            <path d="M5 3 2 6"></path>
+            <path d="m22 6-3-3"></path>
+            <path d="M6.38 18.7 4 21"></path>
+            <path d="M17.64 18.67 20 21"></path>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="brand-title-row">
+            <h1 class="brand-title">DayPulse</h1>
+            <span id="alarmStatusChip" class="chip tone-success">
+              <span class="chip-dot"></span>
+              <span id="alarmStatusText">Armed</span>
+            </span>
+          </div>
+          <p class="brand-date truncate" id="headerDateLine">Loading your day...</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnToggleArm" type="button" class="btn" title="Pause or resume alarms">
+          <svg id="iconArm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <span id="labelArm">Pause</span>
+        </button>
+        <button id="btnTestAlarm" type="button" class="btn btn-warning" title="Test the escalating alarm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="hide-xs">Test Alarm</span>
+          <span class="sr-only">Test alarm</span>
+        </button>
+        <button id="btnOpenSettings" type="button" class="btn btn-icon" aria-label="Open settings" title="Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Install on Phone Banner (shown when installable or not yet installed) -->
+    <div id="installBanner" class="install-banner hidden" role="region" aria-label="Install DayPulse">
+      <div class="install-banner-left">
+        <div class="install-banner-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <p class="install-banner-title">Install DayPulse on your phone</p>
+          <p class="install-banner-sub truncate">Full-screen app with offline support &amp; vibration alerts.</p>
+        </div>
+      </div>
+      <div class="install-banner-actions">
+        <button id="btnInstallApp" type="button" class="btn btn-primary btn-sm">Install</button>
+        <button id="btnDismissInstall" type="button" class="btn btn-ghost btn-icon" style="width:30px;min-height:30px" aria-label="Dismiss install banner">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Clock + Motivation Grid -->
+    <section class="top-grid">
+      <div class="card panel">
+        <div class="panel-top">
+          <div>
+            <p class="eyebrow">Current Time</p>
+            <div class="clock-row">
+              <span id="liveClock" class="clock-time tabular">--:--</span>
+              <span id="liveSeconds" class="clock-sec tabular">--</span>
+            </div>
+          </div>
+          <div class="ring-wrap" title="Daily completion rate">
+            <svg viewBox="0 0 56 56">
+              <circle cx="28" cy="28" r="23" fill="none" stroke="var(--divider)" stroke-width="4.5"></circle>
+              <circle id="progressRingCircle" cx="28" cy="28" r="23" fill="none" stroke="var(--success)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="144.51" stroke-dashoffset="144.51" style="transition: stroke-dashoffset 0.45s ease;"></circle>
+            </svg>
+            <span id="progressRingLabel" class="ring-pct tabular">0%</span>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <div class="next-alarm-meta">
+            <p class="next-alarm-label">Next Intelligent Alarm</p>
+            <p id="nextAlarmTitle" class="next-alarm-title truncate">All clear for today</p>
+          </div>
+          <span id="nextAlarmCountdown" class="countdown-pill tone-primary tabular">--:--</span>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <div class="panel-top">
+          <div style="min-width:0;flex:1">
+            <p class="eyebrow">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--warning-solid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4"></path><path d="m16.2 7.8 2.9-2.9"></path><path d="M18 12h4"></path><path d="m16.2 16.2 2.9 2.9"></path><path d="M12 18v4"></path><path d="m4.9 19.1 2.9-2.9"></path><path d="M2 12h4"></path><path d="m4.9 4.9 2.9 2.9"></path>
+              </svg>
+              Daily Motivation
+            </p>
+            <blockquote id="motivationQuote" class="quote-text">"Small promises kept daily turn ordinary days into remarkable lives."</blockquote>
+            <p id="motivationAuthor" class="quote-author">— DayPulse Focus</p>
+          </div>
+          <button id="btnNextQuote" type="button" class="btn btn-ghost btn-icon" aria-label="Show another motivational quote" title="New quote">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+              <path d="M16 16h5v5"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="panel-footer">
+          <p id="momentumMessage" class="momentum-text">Steady rhythm — focus on one task at a time.</p>
+          <span class="chip tone-warning">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path>
+            </svg>
+            <span id="streakLabel" class="tabular">3-day streak</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status Summary Cards -->
+    <section class="summary-grid" aria-label="Task status summary">
+      <button type="button" data-filter-jump="todo" class="summary-card">
+        <div class="summary-head"><span>To Do</span><span class="dot dot-primary"></span></div>
+        <p id="countTodo" class="summary-num tabular">0</p>
+        <p class="summary-sub">Scheduled ahead</p>
+      </button>
+      <button type="button" data-filter-jump="pending" class="summary-card">
+        <div class="summary-head"><span>Pending</span><span class="dot dot-warning"></span></div>
+        <p id="countPending" class="summary-num tabular">0</p>
+        <p class="summary-sub">Needs attention</p>
+      </button>
+      <button type="button" data-filter-jump="completed" class="summary-card">
+        <div class="summary-head"><span>Completed</span><span class="dot dot-success"></span></div>
+        <p id="countCompleted" class="summary-num tabular">0</p>
+        <p class="summary-sub">Finished today</p>
+      </button>
+      <button type="button" data-filter-jump="skipped" class="summary-card">
+        <div class="summary-head"><span>Skipped</span><span class="dot dot-muted"></span></div>
+        <p id="countSkipped" class="summary-num tabular">0</p>
+        <p class="summary-sub">Set aside</p>
+      </button>
+    </section>
+
+    <!-- Main Task Workspace -->
+    <main class="card workspace">
+      <div class="workspace-bar">
+        <div id="tabBar" class="tab-strip" role="tablist" aria-label="Filter tasks">
+          <button type="button" role="tab" data-tab="all" class="tab-btn">All <span class="tab-count tabular">0</span></button>
+          <button type="button" role="tab" data-tab="todo" class="tab-btn">To Do <span class="tab-count tabular">0</span></button>
+          <button type="button" role="tab" data-tab="pending" class="tab-btn">Pending <span class="tab-count tabular">0</span></button>
+          <button type="button" role="tab" data-tab="completed" class="tab-btn">Completed <span class="tab-count tabular">0</span></button>
+          <button type="button" role="tab" data-tab="skipped" class="tab-btn">Skipped <span class="tab-count tabular">0</span></button>
+        </div>
+        <button id="btnAddTask" type="button" class="btn btn-primary hide-xs">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+          Add Task
+        </button>
+      </div>
+
+      <div class="nag-bar">
+        <div class="nag-bar-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
+            <path d="M21 3v5h-5"></path>
+          </svg>
+          <span id="nagBarText" class="truncate">Non-stop repeat active: pending tasks re-alarm every 5 min.</span>
+        </div>
+        <button id="btnQuickAudio" type="button" class="btn btn-ghost btn-sm" style="color:var(--ink)">
+          <span id="quickAudioIcon"></span>
+          <span id="quickAudioLabel">Sound On</span>
+        </button>
+      </div>
+
+      <div id="allDoneBanner" class="all-done hidden">
+        <div class="all-done-left">
+          <div class="all-done-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </div>
+          <div>
+            <p class="all-done-title">You crushed today's list!</p>
+            <p class="all-done-sub">Every active task is handled. Enjoy your peace of mind.</p>
+          </div>
+        </div>
+        <button id="btnStartNewDayBanner" type="button" class="btn btn-sm">Start New Day</button>
+      </div>
+
+      <div id="taskList" class="task-list"></div>
+    </main>
+
+    <footer class="app-footer">
+      <span id="offlineStatusText">Offline-ready PWA · Daily tasks reset automatically each day.</span>
+      <button id="btnFooterNewDay" type="button" class="link-btn">Reset for new day</button>
+    </footer>
+  </div>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="fabAddTask" type="button" class="fab" aria-label="Add task">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+  </button>
+
+  <!-- =========================================================
+       NON-STOP INTELLIGENT ALARM OVERLAY
+  ========================================================== -->
+  <div id="alarmOverlay" class="backdrop backdrop-alarm hidden" role="dialog" aria-modal="true" aria-labelledby="alarmTaskTitle">
+    <div class="modal alarm-card">
+      <div class="modal-head">
+        <span id="alarmLevelBadge" class="chip tone-warning">Gentle Nudge · Level 1</span>
+        <span id="alarmQueueBadge" class="hidden" style="font-size:12px;color:var(--muted);font-weight:600">+1 more due</span>
+      </div>
+
+      <div class="alarm-center">
+        <div class="bell-stage">
+          <span id="alarmWave1" class="wave-ring"></span>
+          <span id="alarmWave2" class="wave-ring wave-ring-2"></span>
+          <div id="alarmIconWrap" class="bell-box tone-warning">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+        </div>
+        <p id="alarmMetaLine" class="alarm-meta tabular">Scheduled 09:00 · High Priority</p>
+        <h2 id="alarmTaskTitle" class="alarm-task-title">Morning Workout</h2>
+        <p id="alarmTaskNote" class="alarm-note hidden"></p>
+      </div>
+
+      <div class="alarm-motivation">
+        <p id="alarmMotivationText" class="alarm-motivation-main">Start with just 2 minutes — momentum handles the rest.</p>
+        <p id="alarmSnoozeHistory" class="alarm-motivation-sub"></p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <button id="btnAlarmComplete" type="button" class="btn btn-success btn-lg">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          Mark Completed
+        </button>
+
+        <div>
+          <p style="margin:0 0 6px;font-size:12px;color:var(--muted);text-align:center">Remind me again (stays Pending)</p>
+          <div class="snooze-grid">
+            <button type="button" data-snooze="1" class="btn snooze-btn tabular">1m</button>
+            <button type="button" data-snooze="5" class="btn snooze-btn tabular">5m</button>
+            <button type="button" data-snooze="10" class="btn snooze-btn tabular">10m</button>
+            <button type="button" data-snooze="30" class="btn snooze-btn tabular">30m</button>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <button id="btnAlarmMute" type="button" class="btn btn-ghost btn-sm"><span id="alarmMuteLabel">Mute Ring</span></button>
+          <button id="btnAlarmSkip" type="button" class="btn btn-ghost btn-sm btn-danger-text">Skip for today</button>
+        </div>
+
+        <div id="alarmSkipReasons" class="hidden" style="padding-top:10px;border-top:1px solid var(--divider)">
+          <p style="margin:0 0 8px;font-size:12px;color:var(--muted);text-align:center">No guilt — pick a quick reason:</p>
+          <div class="reason-pills">
+            <button type="button" data-skip-reason="No time today" class="pill-btn alarm-skip-reason">No time today</button>
+            <button type="button" data-skip-reason="Rescheduled" class="pill-btn alarm-skip-reason">Rescheduled</button>
+            <button type="button" data-skip-reason="Blocked" class="pill-btn alarm-skip-reason">Blocked</button>
+            <button type="button" data-skip-reason="Rest day" class="pill-btn alarm-skip-reason">Rest day</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ADD / EDIT TASK MODAL
+  ========================================================== -->
+  <div id="taskModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <form id="taskForm" class="modal">
+      <div class="modal-head">
+        <h2 id="taskModalTitle" class="modal-title">Add Daily Task</h2>
+        <button id="btnCloseTaskModal" type="button" class="btn btn-ghost btn-icon" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <input type="hidden" id="fieldTaskId" />
+
+      <div class="field">
+        <label for="fieldTitle" class="field-label">Task Title</label>
+        <input id="fieldTitle" type="text" required maxlength="80" class="input" placeholder="e.g., 20-minute deep work sprint" />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="fieldTime" class="field-label">Alarm Time</label>
+          <input id="fieldTime" type="time" required class="input tabular" />
+        </div>
+        <div class="field">
+          <label for="fieldPriority" class="field-label">Priority</label>
+          <select id="fieldPriority" class="select">
+            <option value="high">High</option>
+            <option value="normal" selected>Normal</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">Schedule</span>
+        <div class="segmented">
+          <label class="seg-opt">
+            <input type="radio" name="fieldRepeat" value="daily" checked class="sr-only" />
+            <span class="seg-face">Every day</span>
+          </label>
+          <label class="seg-opt">
+            <input type="radio" name="fieldRepeat" value="once" class="sr-only" />
+            <span class="seg-face">Today only</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fieldNote" class="field-label">Why this matters (shown on alarm)</label>
+        <input id="fieldNote" type="text" maxlength="120" class="input" placeholder="e.g., Protects my focus for the day" />
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnCancelTaskModal" type="button" class="btn">Cancel</button>
+        <button type="submit" id="btnSaveTask" class="btn btn-primary">Save Task</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       SKIP MODAL
+  ========================================================== -->
+  <div id="skipModal" class="backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:380px">
+      <div>
+        <h2 class="modal-title">Skip this task?</h2>
+        <p id="skipModalTaskName" class="setting-sub truncate" style="margin-top:4px"></p>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--ink)">Progress beats perfection. Pick a quick reason — you can restore it anytime from <strong>Skipped</strong>.</p>
+      <div class="reason-grid">
+        <button type="button" data-modal-skip="No time today" class="btn modal-skip-btn">No time today</button>
+        <button type="button" data-modal-skip="Rescheduled" class="btn modal-skip-btn">Rescheduled</button>
+        <button type="button" data-modal-skip="Blocked" class="btn modal-skip-btn">Blocked</button>
+        <button type="button" data-modal-skip="Rest day" class="btn modal-skip-btn">Rest day</button>
+      </div>
+      <div class="modal-foot">
+        <button id="btnCancelSkipModal" type="button" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SETTINGS MODAL
+  ========================================================== -->
+  <div id="settingsModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="settingsTitle" class="modal-title">Alarm &amp; App Settings</h2>
+        <button id="btnCloseSettings" type="button" class="btn btn-ghost btn-icon" aria-label="Close settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Sound & Vibration -->
+      <div class="settings-group">
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Alarm Sound</p>
+            <p class="setting-sub">Repeating Web Audio chimes</p>
+          </div>
+          <label class="switch"><input id="optSoundEnabled" type="checkbox" /><span class="switch-track"></span></label>
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <select id="optTone" class="select" style="flex:1;min-height:38px;font-size:13px">
+            <option value="chime">Warm Chime (Gentle)</option>
+            <option value="bell">Classic Bell (Clear)</option>
+            <option value="pulse">Focus Pulse (Rhythmic)</option>
+            <option value="urgent">Urgent Double (Sharp)</option>
+          </select>
+          <button id="btnPreviewTone" type="button" class="btn">Preview</button>
+        </div>
+
+        <div class="field" style="gap:2px">
+          <div class="setting-row" style="font-size:12px">
+            <span style="color:var(--muted)">Volume</span>
+            <span id="optVolumeLabel" class="tabular" style="font-weight:700">70%</span>
+          </div>
+          <input id="optVolume" type="range" min="10" max="100" step="5" class="range" />
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Phone Vibration</p>
+            <p class="setting-sub">Buzzes along with alarm on Android</p>
+          </div>
+          <label class="switch"><input id="optVibrate" type="checkbox" /><span class="switch-track"></span></label>
+        </div>
+      </div>
+
+      <!-- Intelligent Nag & Escalation -->
+      <div class="settings-group">
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Non-Stop Repeat (Nag Mode)</p>
+            <p class="setting-sub">Re-alarms pending tasks until handled</p>
+          </div>
+          <label class="switch"><input id="optNagEnabled" type="checkbox" /><span class="switch-track"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <label for="optNagInterval" class="setting-sub" style="font-size:13px">Repeat interval</label>
+          <select id="optNagInterval" class="select" style="width:auto;min-height:36px;font-size:12.5px">
+            <option value="15000">Every 15 sec (Demo)</option>
+            <option value="60000">Every 1 min</option>
+            <option value="300000">Every 5 min</option>
+            <option value="600000">Every 10 min</option>
+            <option value="900000">Every 15 min</option>
+            <option value="1800000">Every 30 min</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Smart Escalation</p>
+            <p class="setting-sub">Intensifies tone &amp; nudge on snoozes</p>
+          </div>
+          <label class="switch"><input id="optEscalation" type="checkbox" /><span class="switch-track"></span></label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Keep Screen Awake</p>
+            <p class="setting-sub">Helps alarms stay active while open</p>
+          </div>
+          <label class="switch"><input id="optWakeLock" type="checkbox" /><span class="switch-track"></span></label>
+        </div>
+      </div>
+
+      <!-- Theme & Notifications -->
+      <div class="settings-group">
+        <div class="field">
+          <span class="field-label">Appearance</span>
+          <div class="segmented segmented-3">
+            <label class="seg-opt"><input type="radio" name="optTheme" value="system" class="sr-only" /><span class="seg-face">System</span></label>
+            <label class="seg-opt"><input type="radio" name="optTheme" value="light" class="sr-only" /><span class="seg-face">Light</span></label>
+            <label class="seg-opt"><input type="radio" name="optTheme" value="dark" class="sr-only" /><span class="seg-face">Dark</span></label>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">System Notifications</p>
+            <p id="notifStatusText" class="setting-sub">Alert with Complete / Snooze actions</p>
+          </div>
+          <button id="btnRequestNotif" type="button" class="btn btn-sm">Enable</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p class="setting-title">Install on Home Screen</p>
+            <p id="installStatusText" class="setting-sub">Use DayPulse like a native app</p>
+          </div>
+          <button id="btnSettingsInstall" type="button" class="btn btn-primary btn-sm">Install</button>
+        </div>
+      </div>
+
+      <!-- Backup & Reset -->
+      <div class="settings-group">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button id="btnExportData" type="button" class="btn btn-sm">Export Backup</button>
+          <label class="btn btn-sm" style="cursor:pointer">
+            Import Backup
+            <input id="inputImportData" type="file" accept="application/json" class="sr-only" />
+          </label>
+          <button id="btnRestoreSamples" type="button" class="btn btn-sm btn-ghost">Restore samples</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button id="btnSettingsDone" type="button" class="btn btn-primary">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INSTALL GUIDE MODAL (fallback when browser prompt unavailable)
+  ========================================================== -->
+  <div id="installGuideModal" class="backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installGuideTitle">
+    <div class="modal" style="max-width:400px">
+      <div class="modal-head">
+        <h2 id="installGuideTitle" class="modal-title">Install on Android</h2>
+        <button id="btnCloseInstallGuide" type="button" class="btn btn-ghost btn-icon" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <ol class="step-list">
+        <li>Open this app's <strong>HTTPS link</strong> in <strong>Google Chrome</strong> on your Android phone.</li>
+        <li>Tap the <strong>⋮ menu</strong> in the top-right corner of Chrome.</li>
+        <li>Tap <strong>Add to Home screen</strong> → <strong>Install</strong>.</li>
+        <li>Launch <strong>DayPulse</strong> from your home screen, then enable <strong>Notifications</strong> &amp; <strong>Keep Screen Awake</strong> in Settings.</li>
+      </ol>
+      <div class="step-note">
+        <strong>Tip for reliable alarms:</strong> Keep DayPulse open in the foreground (or pinned in Recent Apps) during focus sessions — Android may pause background web timers when an app is fully swiped closed.
+      </div>
+      <div class="modal-foot">
+        <button id="btnGotItInstall" type="button" class="btn btn-primary">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
